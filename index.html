@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalentScan | AI Resume Analyzer</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --purple: #7657f6;
+    --pink: #f16ba8;
+    --dark: #20203a;
+    --muted: #77778e;
+    --bg: #f8f7ff;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    overflow-x: hidden;
+}
+
+html {
+    scroll-padding-top: 90px;
+}
+
+/* NAVBAR */
+
+nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid #eeeafa;
+    padding: 17px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-family: 'Outfit';
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--purple);
+}
+
+.logo span {
+    color: var(--pink);
+}
+
+.nav-links {
+    display: flex;
+    gap: 28px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #55546b;
+    font-size: 14px;
+    font-weight: 600;
+    transition: .3s;
+}
+
+.nav-links a:hover {
+    color: var(--purple);
+}
+
+/* BUTTONS */
+
+.btn {
+    display: inline-block;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    padding: 13px 23px;
+    border-radius: 13px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: .3s;
+}
+
+.primary-btn {
+    color: white;
+    background: linear-gradient(120deg, #7657f6, #bd62e8);
+    box-shadow: 0 8px 20px #7657f640;
+}
+
+.primary-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px #7657f660;
+}
+
+/* HERO */
+
+.hero {
+    min-height: 510px;
+    padding: 85px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 350px;
+    height: 350px;
+    background: #d9caff;
+    filter: blur(100px);
+    border-radius: 50%;
+    top: -100px;
+    right: 5%;
+    opacity: .6;
+}
+
+.hero-content {
+    max-width: 570px;
+    position: relative;
+    z-index: 2;
+    animation: slideUp .8s ease;
+}
+
+.tag {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 30px;
+    color: #7657f6;
+    background: #eee9ff;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-family: 'Outfit';
+    font-size: clamp(42px, 5vw, 64px);
+    line-height: 1.1;
+    margin-bottom: 20px;
+}
+
+.gradient-text {
+    background: linear-gradient(100deg, #7657f6, #ee6eae);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 28px;
+}
+
+.hero-visual {
+    width: 340px;
+    height: 340px;
+    border-radius: 35px;
+    background: linear-gradient(145deg, #8064f7, #e77bbd);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    animation: float 4s ease-in-out infinite;
+    box-shadow: 0 25px 60px #8e6af550;
+}
+
+.resume-card {
+    width: 210px;
+    height: 250px;
+    background: white;
+    border-radius: 17px;
+    padding: 24px;
+    transform: rotate(-6deg);
+    box-shadow: 0 15px 35px #3c236640;
+}
+
+.resume-card h3 {
+    font-family: 'Outfit';
+    color: var(--purple);
+    margin-bottom: 15px;
+}
+
+.resume-line {
+    height: 7px;
+    border-radius: 10px;
+    background: #e9e6f5;
+    margin: 12px 0;
+}
+
+.resume-line.short {
+    width: 60%;
+}
+
+.resume-check {
+    position: absolute;
+    bottom: 40px;
+    right: 10px;
+    background: white;
+    padding: 15px;
+    border-radius: 15px;
+    font-size: 25px;
+    box-shadow: 0 10px 30px #30204b30;
+}
+
+/* FEATURES */
+
+.features {
+    padding: 10px 8% 65px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.feature-card {
+    background: white;
+    border: 1px solid #eeeafa;
+    padding: 22px;
+    border-radius: 20px;
+    transition: .3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px #6250a515;
+}
+
+.feature-icon {
+    font-size: 26px;
+    margin-bottom: 12px;
+}
+
+.feature-card h3 {
+    font-family: 'Outfit';
+    margin-bottom: 7px;
+}
+
+.feature-card p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ANALYZER */
+
+.section {
+    padding: 65px 8%;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.section-title h2 {
+    font-family: 'Outfit';
+    font-size: 35px;
+    margin-bottom: 8px;
+}
+
+.section-title p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.analyzer-box {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 15px 50px #6250a510;
+    border: 1px solid #eeeafa;
+}
+
+.upload-area {
+    border: 2px dashed #b7a5ff;
+    border-radius: 20px;
+    padding: 40px 20px;
+    text-align: center;
+    background: linear-gradient(135deg, #faf8ff, #fff7fb);
+    transition: .3s;
+    cursor: pointer;
+}
+
+.upload-area:hover,
+.upload-area.dragover {
+    border-color: var(--purple);
+    background: #f1ecff;
+    transform: scale(1.01);
+}
+
+.upload-icon {
+    font-size: 45px;
+    margin-bottom: 12px;
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+}
+
+.upload-area h3 {
+    font-family: 'Outfit';
+    font-size: 21px;
+    margin-bottom: 8px;
+}
+
+.upload-area p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.file-button {
+    display: inline-block;
+    padding: 12px 23px;
+    border-radius: 12px;
+    color: white;
+    background: linear-gradient(110deg, #7657f6, #e36bb5);
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 8px 20px #7657f640;
+    transition: .3s;
+}
+
+.file-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px #7657f660;
+}
+
+#file {
+    display: none;
+}
+
+#fileName {
+    display: block;
+    margin-top: 15px;
+    color: var(--purple);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.submit-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #7657f6, #e36bb5);
+    color: white;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px #7657f640;
+}
+
+.error {
+    background: #fff0f0;
+    color: #d33;
+    padding: 13px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+/* RESULTS */
+
+.results {
+    padding: 30px 8% 70px;
+    animation: slideUp .7s ease;
+}
+
+.results-heading {
+    margin-bottom: 22px;
+}
+
+.results-heading h2 {
+    font-family: 'Outfit';
+    font-size: 30px;
+}
+
+.results-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.metric {
+    padding: 20px;
+    background: white;
+    border-radius: 17px;
+    border: 1px solid #eeeafa;
+}
+
+.metric h3 {
+    font-size: 28px;
+    color: var(--purple);
+    font-family: 'Outfit';
+}
+
+.metric p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid #eeeafa;
+    border-radius: 18px;
+    padding: 22px;
+}
+
+.panel h3 {
+    font-family: 'Outfit';
+    margin-bottom: 15px;
+}
+
+.skill {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 30px;
+    margin: 4px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.found {
+    background: #e5f9ef;
+    color: #15945a;
+}
+
+.missing {
+    background: #fff0ee;
+    color: #dc6254;
+}
+
+.role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.role-card {
+    padding: 18px;
+    background: white;
+    border: 1px solid #eeeafa;
+    border-radius: 17px;
+    transition: .3s;
+}
+
+.role-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px #6250a515;
+}
+
+.role-card h3 {
+    font-family: 'Outfit';
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.role-score {
+    font-size: 23px;
+    color: var(--purple);
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.role-card p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.job-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 10px;
+}
+
+.job-links a {
+    background: #eee9ff;
+    color: #7657f6;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+details {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+summary {
+    cursor: pointer;
+    color: var(--purple);
+    font-weight: 700;
+}
+
+.download-btn {
+    display: inline-block;
+    margin-top: 20px;
+}
+
+/* FOOTER */
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    border-top: 1px solid #eeeafa;
+}
+
+/* ANIMATIONS */
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: .7s ease;
+}
+
+.reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 750px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding-top: 60px;
+    }
+
+    .hero-visual {
+        width: 270px;
+        height: 270px;
+    }
+
+    .features,
+    .metrics,
+    .result-grid,
+    .role-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nav-links {
+        gap: 12px;
+    }
+
+    .nav-links a {
+        font-size: 11px;
+    }
+
+    nav {
+        padding: 15px 4%;
+    }
+
+    .logo {
+        font-size: 21px;
+    }
+
+    .section,
+    .results {
+        padding-left: 5%;
+        padding-right: 5%;
+    }
+}
+
+.upload-area {
+    display: block;
+    width: 100%;
+    min-height: 230px;
+    padding: 35px 20px;
+    box-sizing: border-box;
+    text-align: center;
+    border: 2px dashed #b7a5ff;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #faf8ff, #fff4fb);
+}
+
+.upload-icon {
+    display: block;
+    font-size: 48px;
+    margin-bottom: 15px;
+}</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">Talent<span>Scan.</span></div>
+
+    <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#analyzer">Analyzer</a>
+        <a href="#career">Careers</a>
+    </div>
+</nav>
+
+<!-- HOME -->
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+        <span class="tag">✦ YOUR CAREER STARTS HERE</span>
+
+        <h1>
+            Your Resume.<br>
+            Your <span class="gradient-text">Next Opportunity.</span>
+        </h1>
+
+        <p>
+            Discover your skills, identify missing qualifications
+            and explore career opportunities with TalentScan.
+        </p>
+
+        <a href="#analyzer" class="btn primary-btn">
+            Analyse My Resume →
+        </a>
+    </div>
+
+    <div class="hero-visual">
+        <div class="resume-card">
+            <h3>MY RESUME</h3>
+            <div class="resume-line"></div>
+            <div class="resume-line short"></div>
+            <br>
+            <h4>SKILLS</h4>
+            <div class="resume-line"></div>
+            <div class="resume-line"></div>
+            <div class="resume-line short"></div>
+            <br>
+            <h4>EXPERIENCE</h4>
+            <div class="resume-line"></div>
+            <div class="resume-line short"></div>
+        </div>
+        <div class="resume-check">✨</div>
+    </div>
+
+</section>
+
+<!-- FEATURES -->
+
+<section class="features reveal">
+
+    <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <h3>Resume Analysis</h3>
+        <p>Extract and analyse skills from your uploaded resume.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>Skill Gap Analysis</h3>
+        <p>Identify skills you have and skills you need to improve.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">🚀</div>
+        <h3>Career Suggestions</h3>
+        <p>Explore suitable job roles and job-search links.</p>
+    </div>
+
+</section>
+
+<!-- ANALYZER -->
+
+<section class="section" id="analyzer">
+
+    <div class="section-title">
+        <h2>Let's Analyse Your Resume</h2>
+        <p>Upload your resume and discover your career possibilities.</p>
+    </div>
+
+    <div class="analyzer-box">
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form action="/" method="POST" enctype="multipart/form-data">
+
+            <label class="upload-area" id="dropArea" for="file">
+
+                <span class="upload-icon">☁️</span>
+
+                <h3>Drop your resume here</h3>
+
+                <p>PDF or DOCX files · Maximum size 5 MB</p>
+
+                <span class="file-button">＋ Choose Resume</span>
+
+                <span id="fileName">No file selected</span>
+
+                <input type="file" name="resume" id="file"
+                       accept=".pdf,.docx" required>
+
+            </label>
+
+            <button type="submit" class="submit-btn">
+                ✨ Analyse My Resume
+            </button>
+
+        </form>
+    </div>
+
+</section>
+
+<!-- RESULTS -->
+
+{% if result %}
+
+<section class="results" id="results">
+
+    <div class="results-heading">
+        <h2>📊 Your Analysis Results</h2>
+        <p>Resume: {{ filename }}</p>
+    </div>
+
+    <div class="metrics">
+
+        <div class="metric">
+            <h3>{{ score }}%</h3>
+            <p>Skill Coverage</p>
+        </div>
+
+        <div class="metric">
+            <h3>{{ word_count }}</h3>
+            <p>Resume Word Count</p>
+        </div>
+
+        <div class="metric">
+            <h3>{{ found_skills|length }}</h3>
+            <p>Skills Detected</p>
+        </div>
+
+    </div>
+
+    <div class="result-grid">
+
+        <div class="panel">
+            <h3>✅ Skills Found</h3>
+
+            {% for skill in found_skills %}
+                <span class="skill found">{{ skill }}</span>
+            {% else %}
+                <p>No skills detected.</p>
+            {% endfor %}
+        </div>
+
+        <div class="panel">
+            <h3>📌 Skills to Improve</h3>
+
+            {% for skill in missing_skills %}
+                <span class="skill missing">{{ skill }}</span>
+            {% else %}
+                <p>No missing skills detected.</p>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    {% if job_match is not none %}
+    <div class="panel" style="margin-bottom:20px;">
+        <h3>🎯 Job Description Match</h3>
+        <div class="role-score">{{ job_match }}%</div>
+
+        {% if matching_skills %}
+            <p>Matching skills: {{ matching_skills|join(', ') }}</p>
+        {% endif %}
+
+        {% if job_missing_skills %}
+            <p style="margin-top:8px;">Missing skills: {{ job_missing_skills|join(', ') }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div id="career" class="panel" style="margin-bottom:20px;">
+        <h3>🚀 Recommended Career Roles</h3>
+
+        <div class="role-grid">
+
+            {% for role in role_recommendations %}
+            <div class="role-card">
+
+                <h3>{{ role.name }}</h3>
+
+                <div class="role-score">{{ role.match }}%</div>
+
+                <p>Skill Match</p>
+
+                <details>
+                    <summary>View skill gaps</summary>
+                    <p style="margin-top:10px;">
+                        Missing: {{ role.missing|join(', ') if role.missing else 'None' }}
+                    </p>
+                </details>
+
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <div class="panel" id="jobs">
+        <h3>🔎 Explore Job Opportunities</h3>
+
+        {% for item in job_search_links %}
+            <div style="margin-bottom:15px;">
+                <strong>{{ item.role }}</strong>
+
+                <div class="job-links">
+                    {% for link in item.links %}
+                        <a href="{{ link.url }}" target="_blank" rel="noopener">
+                            {{ link.site }} ↗
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+
+        <p style="font-size:11px;color:#888;margin-top:15px;">
+            These links open external job-search websites. They do not represent verified vacancies.
+        </p>
+    </div>
+
+    <a href="/download-report" class="btn primary-btn download-btn">
+        ↓ Download PDF Report
+    </a>
+
+</section>
+
+{% endif %}
+
+<footer>
+    © 2026 TalentScan · Discover Your Potential
+</footer>
+
+<script>
+
+// Display selected filename
+
+const fileInput = document.getElementById("file");
+const fileName = document.getElementById("fileName");
+const dropArea = document.getElementById("dropArea");
+
+fileInput.addEventListener("change", function() {
+    if (this.files.length > 0) {
+        fileName.textContent = "✓ " + this.files[0].name;
+    } else {
+        fileName.textContent = "No file selected";
+    }
+});
+
+// Drag and drop upload
+
+dropArea.addEventListener("dragover", function(e) {
+    e.preventDefault();
+    dropArea.classList.add("dragover");
+});
+
+dropArea.addEventListener("dragleave", function() {
+    dropArea.classList.remove("dragover");
+});
+
+dropArea.addEventListener("drop", function(e) {
+    e.preventDefault();
+    dropArea.classList.remove("dragover");
+
+    if (e.dataTransfer.files.length > 0) {
+        fileInput.files = e.dataTransfer.files;
+        fileName.textContent = "✓ " + fileInput.files[0].name;
+    }
+});
+
+// Scroll reveal animation
+
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+        }
+    });
+}, { threshold: 0.15 });
+
+document.querySelectorAll(".reveal").forEach(element => {
+    observer.observe(element);
+});
+
+// Automatically show results after analysis
+
+{% if result %}
+window.addEventListener("load", function() {
+    document.getElementById("results").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+});
+{% endif %}
+
+</script>
+
+</body>
+</html>
